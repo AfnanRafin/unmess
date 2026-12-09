@@ -1,0 +1,13 @@
+{
+  "name": "unmess-local",
+  "owner": {
+    "name": "Afnan Rafin"
+  },
+  "plugins": [
+    {
+      "name": "unmess",
+      "source": "./",
+      "description": "Audit and refactor messy code while preserving behavior."
+    }
+  ]
+}

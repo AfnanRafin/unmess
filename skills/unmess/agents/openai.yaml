@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unmess"
+  short_description: "Refactor messy code and verify its behavior"
+  default_prompt: "Use $unmess to audit and refactor this project while preserving its behavior."

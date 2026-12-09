@@ -1,0 +1,10 @@
+{
+  "name": "unmess",
+  "version": "0.1.0",
+  "description": "Audit and refactor messy code while preserving behavior.",
+  "author": {
+    "name": "Afnan Rafin",
+    "url": "https://github.com/AfnanRafin"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use Unmess in your work, please cite it as software."
+title: "Unmess"
+type: software
+authors:
+  - given-names: Afnan
+    family-names: Rafin
+    website: https://github.com/AfnanRafin
+version: 0.1.0
+license: MIT
