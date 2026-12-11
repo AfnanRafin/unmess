@@ -34,6 +34,90 @@ claude plugin install unmess@unmess-local
 
 To build a skill ZIP for sharing or for an assistant that accepts Agent Skills uploads, run `python scripts/package_skill.py` from this folder. The archive is written to `.dist/unmess.zip`.
 
+## Before and after
+
+Ask Unmess to clean up tangled code while preserving behavior:
+
+```text
+/unmess Refactor get_order_total without changing return values or edge cases.
+```
+
+### Messy code
+
+```python
+def get_order_total(items, user, coupon=None):
+    t = 0
+    if items is not None:
+        if len(items) > 0:
+            for x in items:
+                if x["price"] > 0 and x["qty"] > 0:
+                    t = t + x["price"] * x["qty"]
+            if coupon is not None:
+                if coupon == "SAVE10":
+                    t = t - (t * 0.10)
+                elif coupon == "SAVE20":
+                    if t >= 100:
+                        t = t - (t * 0.20)
+            if user is not None:
+                if user.get("vip"):
+                    s = 0
+                else:
+                    if t >= 50:
+                        s = 0
+                    else:
+                        s = 7
+            else:
+                if t >= 50:
+                    s = 0
+                else:
+                    s = 7
+            return round(t + s, 2)
+        else:
+            return 0.0
+    else:
+        return 0.0
+```
+
+### After using Unmess
+
+```python
+FREE_SHIPPING_MIN = 50
+SHIPPING_FEE = 7
+COUPON_RULES = {
+    "SAVE10": (0, 0.10),
+    "SAVE20": (100, 0.20),
+}
+
+
+def _apply_coupon(subtotal, coupon):
+    min_spend, rate = COUPON_RULES.get(coupon, (None, 0))
+    if min_spend is None or subtotal < min_spend:
+        return subtotal
+    return subtotal - (subtotal * rate)
+
+
+def get_order_total(items, user, coupon=None):
+    if not items:
+        return 0.0
+
+    subtotal = sum(
+        item["price"] * item["qty"]
+        for item in items
+        if item["price"] > 0 and item["qty"] > 0
+    )
+    discounted = _apply_coupon(subtotal, coupon)
+    is_vip = bool(user and user.get("vip"))
+    shipping = 0 if is_vip or discounted >= FREE_SHIPPING_MIN else SHIPPING_FEE
+    return round(discounted + shipping, 2)
+```
+
+**What Unmess changed and verified**
+
+- Replaced 5 levels of nested branches with an early `if not items: return 0.0` guard.
+- Renamed `t`, `x`, and `s` to `subtotal`, `item`, and `shipping`, and extracted `FREE_SHIPPING_MIN`, `SHIPPING_FEE`, and `COUPON_RULES`.
+- Consolidated coupon handling into `_apply_coupon` and removed the duplicated shipping rule across `user` branches.
+- Preserved the function signature, `round(..., 2)` behavior, and edge cases (`None`/`[]` items, non-positive price or quantity, `SAVE20` minimum spend, and VIP vs. free-shipping threshold).
+
 ## Use
 
 ```text
